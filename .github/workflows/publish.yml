@@ -1,10 +1,9 @@
 name: "publish"
 
+# Fork: releases are built and signed locally (own minisign + ML-DSA-65 keys); this upstream
+# pipeline (SignPath, upstream secrets) no longer runs on tags.
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - "v*"
 
 jobs:
   publish-tauri:

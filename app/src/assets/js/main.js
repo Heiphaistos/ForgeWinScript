@@ -6,6 +6,7 @@ import { version, locale as getOsLocale } from "@tauri-apps/plugin-os";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask, save, open } from "@tauri-apps/plugin-dialog";
 import { check } from "@tauri-apps/plugin-updater";
+import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { getMatches } from "@tauri-apps/plugin-cli";
@@ -85,6 +86,13 @@ async function loadLocale() {
   }
 }
 
+// Update check + post-quantum (ML-DSA-65) signature of the manifest: refused without it (see pq_update.rs).
+async function checkVerified() {
+  const update = await check();
+  if (update) await invoke("update_verify_pq", { raw: update.rawJson });
+  return update;
+}
+
 // Alert if an update is available (for portable)
 async function alertForUpdates() {
   let updateAsk;
@@ -97,7 +105,7 @@ async function alertForUpdates() {
   });
 
   if (updateAsk === true) {
-    await openUrl("https://github.com/flick9000/winscript/releases/latest");
+    await openUrl("https://github.com/Heiphaistos/ForgeWinScript/releases/latest");
   } else {
     return;
   }
@@ -106,7 +114,7 @@ async function alertForUpdates() {
 // Checks if an update is available and performs it
 async function checkForUpdates() {
   try {
-    const update = await check();
+    const update = await checkVerified();
 
     let updateAsk = await ask("An update is available. Do you want to update?", {
       title: "Update Available",
@@ -128,7 +136,12 @@ async function checkForUpdates() {
 }
 
 async function isInstalled() {
-  const update = await check();
+  let update = null;
+  try {
+    update = await checkVerified();
+  } catch (error) {
+    console.error(error); // unreachable channel or refused signature: no update offered
+  }
 
   if (update) {
     const script = `
