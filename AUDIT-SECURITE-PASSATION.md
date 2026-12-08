@@ -30,3 +30,7 @@ Rapport complet et vue d'ensemble : projet Claude « GITHUB HEIPHAISTOS », docs
 - `compare.yml` et `winget.yml` n'ont pas de bloc `permissions:` : ajouter le minimum nécessaire.
 - Compiler et lancer les tests, puis ouvrir la PR vers la branche par défaut.
 - Supprimer ce fichier avant la fusion.
+
+## Ajout du second passage (18 h 30)
+- `app/src-tauri/capabilities/default.json` accorde `shell:allow-execute` et `shell:allow-spawn` ; avec `"csp": null`, une XSS dans la webview donnerait une exécution de commandes. Définir une CSP et réduire les portées shell au strict nécessaire (non fait : à tester).
+- `.github/workflows/publish.yml:122,137,145` : `${{ github.ref_name }}` interpolé dans des commandes shell ; le passer par `env:` (voir la correction faite sur ForgeOpti).
