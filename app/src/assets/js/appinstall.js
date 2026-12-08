@@ -271,7 +271,7 @@ function appsInstallChocolatey() {
 
     const manualList = document.getElementById("manualList");
     if (window.manualURLs.length > 0) {
-      manualList.innerHTML = "Manual packages added: " + window.manualURLs.join(" | ");
+      manualList.textContent = "Manual packages added: " + window.manualURLs.join(" | ");
     }
   }
 
@@ -556,7 +556,7 @@ function appsInstallWinget() {
 
     const manualList = document.getElementById("manualList");
     if (window.manualURLs.length > 0) {
-      manualList.innerHTML = "Manual packages added: " + window.manualURLs.join(" | ");
+      manualList.textContent = "Manual packages added: " + window.manualURLs.join(" | ");
     }
   }
 

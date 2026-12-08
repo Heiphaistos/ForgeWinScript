@@ -350,7 +350,8 @@ document.addEventListener("DOMContentLoaded", function () {
       "try {",
       '    Invoke-WebRequest -Uri "https://a.dove.isdumb.one/list.txt" -OutFile "$env:TEMP\\list.txt" -ErrorAction Stop',
       '    Write-Host "Adobe block entries successfully added to hosts file"',
-      '    Get-Content "$env:TEMP\\list.txt" | Add-Content -Path "$env:windir\\System32\\drivers\\etc\\hosts"',
+      // Third-party list: keep only blocking lines (0.0.0.0 <host>), never a redirect to a real address.
+      "    Get-Content \"$env:TEMP\\list.txt\" | Where-Object { $_ -match '^0\\.0\\.0\\.0\\s+[A-Za-z0-9.-]+\\s*$' } | Add-Content -Path \"$env:windir\\System32\\drivers\\etc\\hosts\"",
       '    Remove-Item "$env:TEMP\\list.txt" -Force',
       "}",
       "catch {",
