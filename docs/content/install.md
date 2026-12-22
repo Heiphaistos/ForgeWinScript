@@ -3,8 +3,10 @@
 Installs Chocolatey needed in order to install all the other apps via terminal.
 
 ```
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; $d = Join-Path $env:ProgramData ('FWS-choco-' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory -Path $d | Out-Null; $f = Join-Path $d 'install.ps1'; try { Invoke-WebRequest -UseBasicParsing 'https://community.chocolatey.org/install.ps1' -OutFile $f; $sig = Get-AuthenticodeSignature -LiteralPath $f; if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Chocolatey Software, Inc') { Write-Host 'Invalid Chocolatey installer signature: aborted' -ForegroundColor Red } else { & $f } } finally { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
 ```
+
+The installer is saved, its Authenticode signature (Chocolatey Software, Inc) is checked, then it runs.
 
 ## Winget Update
 
