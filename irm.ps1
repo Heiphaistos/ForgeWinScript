@@ -1,5 +1,5 @@
 $ProgressPreference = "SilentlyContinue"
-$apiUrl = "https://api.github.com/repos/flick9000/winscript/releases/latest"
+$apiUrl = "https://api.github.com/repos/Heiphaistos/ForgeWinScript/releases/latest"
 $tempFile = [System.IO.Path]::Combine([System.IO.Path]::GetTempPath(), "winscript-portable.exe")
 
 $Logo = @"
@@ -34,26 +34,29 @@ try {
         "User-Agent" = "PowerShell Script"
     }
     
-    # Get download URL for portable exe
-    $downloadUrl = ($releaseInfo.assets | Where-Object { $_.name -eq "winscript-portable.exe" }).browser_download_url
-    
-    if (-not $downloadUrl) {
+    # Get download URL and published SHA-256 for the portable exe (same release as this repo)
+    $asset = $releaseInfo.assets | Where-Object { $_.name -eq "winscript-portable.exe" }
+    $downloadUrl = $asset.browser_download_url
+    if (-not $downloadUrl -or $downloadUrl -notlike "https://github.com/Heiphaistos/ForgeWinScript/releases/download/*") {
         throw "Could not find winscript-portable.exe in the latest release"
     }
+    if ($asset.digest -notmatch '^sha256:([0-9a-f]{64})$') {
+        throw "No SHA-256 published for winscript-portable.exe, refusing to run it"
+    }
+    $expected = $Matches[1]
 
-    if (Test-Path $tempFile) {
-        Write-Host "WinScript already downloaded, starting..." -ForegroundColor Green
-        Start-Process -FilePath $tempFile -Wait
+    # Always download fresh (never run a leftover file from %TEMP%), verify, then run
+    Write-Host "Downloading from GitHub..." -ForegroundColor Green
+    Invoke-WebRequest -Uri $downloadUrl -OutFile $tempFile -UseBasicParsing
+    $actual = (Get-FileHash -Path $tempFile -Algorithm SHA256).Hash.ToLower()
+    if ($actual -ne $expected) {
+        Remove-Item -Path $tempFile -Force -ErrorAction SilentlyContinue
+        throw "SHA-256 mismatch for winscript-portable.exe ($actual), file deleted"
     }
-    else {
-        # Download & run the file
-        Write-Host "Downloading from GitHub..." -ForegroundColor Green
-        Invoke-WebRequest -Uri $downloadUrl -OutFile $tempFile
-    
-        Write-Host "Starting WinScript..." -ForegroundColor Green
-        Start-Process -FilePath $tempFile -Wait
-    }
-    
+
+    Write-Host "Starting WinScript..." -ForegroundColor Green
+    Start-Process -FilePath $tempFile -Wait
+
     # Clean up
     if (Test-Path $tempFile) {
         Remove-Item -Path $tempFile -Force
