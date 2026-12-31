@@ -184,6 +184,22 @@ const languages = [
             />
           </details>
 
+          <ButtonEntry
+            title={t["update.title"]}
+            buttonTitle={t["update.check"]}
+            buttonId="checkUpdates"
+            icon="/icons/telemetry/update.svg"
+          />
+          <span
+            id="updateText"
+            hidden
+            data-title={t["update.title"]}
+            data-available={t["update.available"]}
+            data-install={t["update.install"]}
+            data-later={t["update.later"]}
+            data-none={t["update.none"]}
+            data-failed={t["update.failed"]}></span>
+
           <ScriptGroup
             title={t["tools.cleanup.title"]}
             description={t["tools.cleanup.desc"]}
