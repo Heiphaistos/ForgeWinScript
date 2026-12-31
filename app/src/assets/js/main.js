@@ -4,7 +4,7 @@ import { Command } from "@tauri-apps/plugin-shell";
 import { app } from "@tauri-apps/api";
 import { version, locale as getOsLocale } from "@tauri-apps/plugin-os";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ask, save, open } from "@tauri-apps/plugin-dialog";
+import { ask, message, save, open } from "@tauri-apps/plugin-dialog";
 import { check } from "@tauri-apps/plugin-updater";
 import { invoke } from "@tauri-apps/api/core";
 import { relaunch } from "@tauri-apps/plugin-process";
@@ -93,15 +93,18 @@ async function checkVerified() {
   return update;
 }
 
+// Translated texts of the update dialogs (see MainPage.astro)
+const updateText = document.getElementById("updateText").dataset;
+
 // Alert if an update is available (for portable)
 async function alertForUpdates() {
   let updateAsk;
 
-  updateAsk = await ask("An update is available. Do you want to update?", {
-    title: "Update Available",
+  updateAsk = await ask(updateText.available, {
+    title: updateText.title,
     kind: "info",
-    okLabel: "Go to GitHub",
-    cancelLabel: "Later",
+    okLabel: "GitHub",
+    cancelLabel: updateText.later,
   });
 
   if (updateAsk === true) {
@@ -116,11 +119,11 @@ async function checkForUpdates() {
   try {
     const update = await checkVerified();
 
-    let updateAsk = await ask("An update is available. Do you want to update?", {
-      title: "Update Available",
+    let updateAsk = await ask(updateText.available, {
+      title: updateText.title,
       kind: "info",
-      okLabel: "Update",
-      cancelLabel: "Later",
+      okLabel: updateText.install,
+      cancelLabel: updateText.later,
     });
 
     if (updateAsk === true) {
@@ -135,12 +138,14 @@ async function checkForUpdates() {
   }
 }
 
-async function isInstalled() {
+async function isInstalled(manual = false) {
   let update = null;
   try {
     update = await checkVerified();
   } catch (error) {
     console.error(error); // unreachable channel or refused signature: no update offered
+    if (manual) await message(updateText.failed, { title: updateText.title, kind: "error" });
+    return;
   }
 
   if (update) {
@@ -173,12 +178,22 @@ async function isInstalled() {
     } else {
       alertForUpdates();
     }
-  } else {
-    return;
+  } else if (manual) {
+    await message(updateText.none, { title: updateText.title, kind: "info" });
   }
 }
 
 isInstalled();
+
+const checkUpdatesBtn = document.getElementById("checkUpdates");
+checkUpdatesBtn.addEventListener("click", async () => {
+  checkUpdatesBtn.disabled = true;
+  try {
+    await isInstalled(true);
+  } finally {
+    checkUpdatesBtn.disabled = false;
+  }
+});
 
 // Apply Mica if OS = Windows 11
 function isWindows11() {

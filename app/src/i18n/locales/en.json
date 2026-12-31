@@ -270,5 +270,12 @@
   "supportdialog.exit": "Exit",
   "common.on": "On",
   "common.off": "Off",
-  "common.open": "Open"
+  "common.open": "Open",
+  "update.title": "WinScript update",
+  "update.check": "Check for updates",
+  "update.available": "An update is available. Do you want to update?",
+  "update.install": "Update",
+  "update.later": "Later",
+  "update.none": "WinScript is up to date.",
+  "update.failed": "Could not check for updates. Please try again later."
 }

@@ -257,5 +257,12 @@
   "localizations.useLanguage": "Changer de langue",
   "common.on": "Activé",
   "common.off": "Désactivé",
-  "common.open": "Ouvrir"
+  "common.open": "Ouvrir",
+  "update.title": "Mise à jour de WinScript",
+  "update.check": "Rechercher une mise à jour",
+  "update.available": "Une mise à jour est disponible. Veux-tu l'installer ?",
+  "update.install": "Mettre à jour",
+  "update.later": "Plus tard",
+  "update.none": "WinScript est à jour.",
+  "update.failed": "La recherche de mise à jour a échoué. Réessaie plus tard."
 }
